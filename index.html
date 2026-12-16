@@ -23,10 +23,10 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
 .skip{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 12px;border-radius:6px;z-index:10}
 .skip:focus{left:8px}
-.shell{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:100vh}
+.shell{display:grid;grid-template-columns:310px minmax(0,1fr);gap:clamp(24px,4vw,56px);width:min(1280px,calc(100% - 48px));margin:0 auto;min-height:100vh;align-items:start}
 
 /* ---- route rail ---- */
-.route{background:var(--fjord);color:#eaf3f1;padding:36px 30px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.route{background:var(--fjord);color:#eaf3f1;padding:34px 28px;position:sticky;top:24px;margin:24px 0;height:calc(100vh - 48px);border-radius:18px;overflow:auto;display:flex;flex-direction:column}
 .brand{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.1;letter-spacing:.2px}
 .tagline{margin:6px 0 34px;color:#a9c9c4;font-size:15px}
 .route ol{list-style:none;margin:0;padding:0;position:relative}
@@ -49,7 +49,8 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);f
 .help p{margin:0 0 6px}
 
 /* ---- main column ---- */
-main{padding:44px clamp(20px,5vw,64px) 80px;max-width:860px;width:100%}
+main{padding:44px 0 80px;width:100%}
+#app,#done{max-width:820px;margin-inline:auto}
 .mobilebar{display:none}
 .intro h1{font-family:var(--display);font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:0 0 12px;font-weight:700;color:var(--fjord)}
 .intro p{margin:0 0 18px;color:var(--ink-2);max-width:62ch}
@@ -114,14 +115,14 @@ fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--
 #print-sheet{display:none}
 
 @media (max-width:900px){
-  .shell{display:block}
+  .shell{display:block;width:100%}
   .route{display:none}
   .mobilebar{display:block;position:sticky;top:0;z-index:5;background:var(--fjord);color:#fff;padding:12px 20px 0}
   .mobilebar .t{font-family:var(--display);font-weight:600;font-size:16px;padding-bottom:10px}
   .mobilebar .t small{font-family:var(--body);font-weight:400;color:#a9c9c4;display:block;font-size:13px}
   .mobilebar .bar{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;height:4px;margin:0 -20px}
   .mobilebar .bar i{background:#2d6a72}.mobilebar .bar i.on{background:var(--kowhai)}
-  main{padding-top:28px}
+  main{padding:28px 20px 80px}
   .grid{grid-template-columns:1fr}
   .review .row{grid-template-columns:1fr;gap:2px}
 }
@@ -193,9 +194,9 @@ fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--
 /* ================= SETTINGS: change these ================= */
 const TEST_MODE = true;   // TEST VERSION: all required checks are switched off
 const CONFIG = {
-  webhook: 'https://n89.thedpgnet.com/webhook-test/student-form',   // your n8n webhook URL
+  webhook: 'https://YOUR-N8N-DOMAIN/webhook/student-form',   // your n8n webhook URL
   maxBytes: 20 * 1024 * 1024,                                  // combined upload limit
-  emails: ['shan_nz@yahoo.co.nz'],
+  emails: ['info@edvancepathways.com', 'niroshi@edvancepathways.com'],
   privacyVersion: '6 November 2026'
 };
 
@@ -430,7 +431,7 @@ form.addEventListener('click', e => {
 });
 
 /* ================= NAVIGATION ================= */
-let cur = 0, furthest = 0;
+let cur = 0, furthest = 0, submitted = false;
 const routeList = $('#route-list');
 routeList.innerHTML = STEPS.map((s,i) => `<li data-i="${i}"><button type="button"><span class="n">${i+1}</span>${esc(s.title)}</button></li>`).join('');
 $('#mb-bar').innerHTML = STEPS.map(() => '<i></i>').join('');
@@ -453,7 +454,7 @@ function go(i, focus=true){
   if (focus) { const h = $('.step:not([hidden]) h2'); h.focus({preventScroll:true}); window.scrollTo({top:0}); }
 }
 routeList.addEventListener('click', e => {
-  const li = e.target.closest('li'); if (li && (TEST_MODE || +li.dataset.i < cur)) go(+li.dataset.i);
+  const li = e.target.closest('li'); if (!submitted && li && (TEST_MODE || +li.dataset.i < cur)) go(+li.dataset.i);
 });
 form.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
@@ -597,7 +598,10 @@ $('#btn-submit').addEventListener('click', async () => {
     try { ref = (await r.json()).ref || ''; } catch (e) { /* server accepted it; reply was not JSON */ }
     $('#app').hidden = true; $('#done').hidden = false;
     $('#done-ref').textContent = 'Reference: ' + (ref || '');
-    $('.route').style.display = 'none'; $('.mobilebar').style.display = 'none';
+    submitted = true;
+    $$('li', routeList).forEach(li => { li.className = 'done'; $('button', li).removeAttribute('aria-current'); });
+    $('#mb-title').textContent = 'Submitted'; $('#mb-count').textContent = ''; $$('#mb-bar i').forEach(b => b.classList.add('on'));
+    $('#done-ref').hidden = !ref;
     $('#done').focus(); window.scrollTo({top:0});
   } catch (err) {
     console.error('Submit error:', err);

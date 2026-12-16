@@ -1,0 +1,299 @@
+{
+  "name": "Edvance student questionnaire intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "student-form",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "n1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "webhookId": "edvance-student-form"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first();\nconst body = item.json.body || {};\nlet labels = {};\ntry { labels = JSON.parse(body._labels || '{}'); } catch (e) {}\n\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst pretty = k => k.replace(/[_\\-\\[\\]]+/g, ' ').trim().replace(/^./, c => c.toUpperCase());\nconst labelOf = k => labels[k] || pretty(k);\nconst safe = s => String(s).replace(/[\\\\/:*?\"<>|]+/g, '_').replace(/\\s+/g, ' ').trim();\n\n// ---- applicant identity ----\nconst keys = Object.keys(body).filter(k => !k.startsWith('_'));\nconst findKey = re => keys.find(k => re.test(k) || re.test(labels[k] || ''));\nconst emailKey = findKey(/e-?mail/i);\nconst clientEmail = String(body[emailKey] || '').trim();\nif (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(clientEmail)) throw new Error('Invalid or missing applicant email');\nconst surname = String(body[findKey(/surname|family name/i)] || '').trim();\nconst given = String(body[findKey(/given names?/i)] || '').trim();\nconst applicantName = (given + ' ' + surname).trim() || 'Applicant';\n\n// ---- files: validate, rename, group ----\nconst MAX_TOTAL = 20 * 1024 * 1024;\nconst ALLOWED = /\\.(pdf|jpe?g|png|docx?)$/i;\nconst binary = item.binary || {};\nconst outBinary = {};\nconst groups = {};\nlet total = 0, n = 0;\nconst perField = {};\nconst safeName = safe(applicantName);\nfor (const k of Object.keys(binary)) {\n  const b = binary[k];\n  const orig = b.fileName || k;\n  if (!ALLOWED.test(orig)) throw new Error('File type not allowed: ' + orig);\n  const size = (await this.helpers.getBinaryDataBuffer(0, k)).length;\n  total += size;\n  const m = k.match(/^f__(.+)__(\\d+)$/);\n  const cat = m ? m[1] : 'other';\n  n++;\n  perField[cat] = (perField[cat] || 0) + 1;\n  const ext = (orig.match(/\\.[A-Za-z0-9]+$/) || [''])[0].toLowerCase();\n  const newName = safe(cat) + '-' + safeName + (perField[cat] > 1 ? ' (' + perField[cat] + ')' : '') + ext;\n  outBinary[k] = { ...b, fileName: newName };\n  (groups[cat] = groups[cat] || []).push({ name: orig, size });\n}\nif (total > MAX_TOTAL) throw new Error('Uploads exceed 20 MB');\n\n// ---- reference + timestamps (NZ time) ----\nconst nz = $now.setZone('Pacific/Auckland');\nconst ref = 'EDV-' + nz.toFormat('yyyyLLdd-HHmmss') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();\nconst preparedAt = nz.toFormat('d LLL yyyy, h:mm a');\n\n// ---- HTML for the PDF ----\nconst rows = Object.entries(body)\n  .filter(([k]) => !k.startsWith('_'))\n  .map(([k, v]) => {\n    let val = Array.isArray(v) ? v.filter(x => x !== '').map((x, i) => `${i + 1}. ${x}`).join('\\n') : v;\n    const empty = val === '' || val == null;\n    return `<tr><th>${esc(labelOf(k))}</th><td>${empty ? '<i>Not provided</i>' : esc(val).replace(/\\n/g, '<br>')}</td></tr>`;\n  }).join('');\n\nconst fileRows = Object.entries(groups).map(([cat, list]) =>\n  `<tr><th>${esc(labelOf(cat))}</th><td>${list.map(f => esc(f.name) + ' (' + (f.size / 1048576).toFixed(2) + ' MB)').join('<br>')}</td></tr>`\n).join('') || '<tr><td colspan=\"2\"><i>Not attached</i></td></tr>';\n\nconst html = `<!doctype html><html><head><meta charset=\"utf-8\"><style>\nbody{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#1b2a3a}\nh1{font-size:20px;margin:0;color:#12355b} .sub{color:#666;margin:2px 0 14px}\nh2{font-size:13px;margin:18px 0 6px;color:#12355b;border-bottom:2px solid #12355b;padding-bottom:3px}\ntable{width:100%;border-collapse:collapse} th,td{border:1px solid #d5dbe3;padding:5px 7px;vertical-align:top;text-align:left}\nth{width:38%;background:#f3f6fa;font-weight:600} .foot{margin-top:18px;font-size:9px;color:#666}\n</style></head><body>\n<h1>EDVANCE PATHWAYS</h1>\n<div class=\"sub\">PRELIMINARY STUDENT ASSESSMENT &middot; Reference ${esc(ref)} &middot; Prepared ${esc(preparedAt)} (NZ time)</div>\n<h2>Questionnaire answers</h2><table>${rows}</table>\n<h2>Uploaded documents</h2><table>${fileRows}</table>\n<div class=\"foot\">Privacy notice version 6 November 2026. This is a preliminary assessment enquiry, not an admission or visa application.<br>\nEdvance Pathways | info@edvancepathways.com | niroshi@edvancepathways.com | www.edvancepathways.com</div>\n</body></html>`;\n\nreturn [{\n  json: { ref, applicantName, safeName, clientEmail, preparedAt, binKeys: Object.keys(outBinary), fileCount: n, totalMB: +(total / 1048576).toFixed(2) },\n  binary: { ...outBinary, 'index.html': await this.helpers.prepareBinaryData(Buffer.from(html, 'utf8'), 'index.html', 'text/html') }\n}];\n"
+      },
+      "id": "n2",
+      "name": "Build HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gotenberg:3000/forms/chromium/convert/html",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "index.html"
+            },
+            {
+              "name": "paperWidth",
+              "value": "8.27"
+            },
+            {
+              "name": "paperHeight",
+              "value": "11.69"
+            },
+            {
+              "name": "marginTop",
+              "value": "0.6"
+            },
+            {
+              "name": "marginBottom",
+              "value": "0.6"
+            },
+            {
+              "name": "marginLeft",
+              "value": "0.6"
+            },
+            {
+              "name": "marginRight",
+              "value": "0.6"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "formpdf"
+            }
+          }
+        }
+      },
+      "id": "n3",
+      "name": "HTML to PDF (Gotenberg)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev = $('Build HTML').first();\nconst pdf = $input.first().binary.formpdf;\npdf.fileName = `questionnaire-${prev.json.safeName}.pdf`;\nconst binary = { ...prev.binary, formpdf: pdf };\ndelete binary['index.html'];\nreturn [{ json: prev.json, binary }];\n"
+      },
+      "id": "n4",
+      "name": "Assemble",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "compress",
+        "binaryPropertyName": "={{ 'formpdf,' + $json.binKeys.join(',') }}",
+        "outputFormat": "zip",
+        "fileName": "={{ 'Submission_' + $json.ref + '.zip' }}",
+        "binaryPropertyOutput": "zipfile"
+      },
+      "id": "n5",
+      "name": "Zip package",
+      "type": "n8n-nodes-base.compression",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Edvance Pathways <info@edvancepathways.com>",
+        "toEmail": "info@edvancepathways.com,niroshi@edvancepathways.com",
+        "subject": "={{ 'Student Assessment - ' + $('Assemble').first().json.applicantName + ' (' + $('Assemble').first().json.ref + ')' }}",
+        "emailFormat": "text",
+        "text": "={{ 'New student assessment received.\\n\\nApplicant: ' + $('Assemble').first().json.applicantName + '\\nEmail: ' + $('Assemble').first().json.clientEmail + '\\nReference: ' + $('Assemble').first().json.ref + '\\nSubmitted: ' + $('Assemble').first().json.preparedAt + ' (NZ time)\\nDocuments: ' + $('Assemble').first().json.fileCount + ' files (' + $('Assemble').first().json.totalMB + ' MB)\\n\\nThe attached ZIP contains the completed questionnaire PDF and all uploaded documents.' }}",
+        "options": {
+          "attachments": "zipfile",
+          "replyTo": "={{ $('Assemble').first().json.clientEmail }}"
+        }
+      },
+      "id": "n6",
+      "name": "Email to Edvance team",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Edvance Pathways <info@edvancepathways.com>",
+        "toEmail": "={{ $json.clientEmail }}",
+        "subject": "Your Edvance Pathways questionnaire - copy for your records",
+        "emailFormat": "text",
+        "text": "={{ 'Dear ' + $json.applicantName + ',\\n\\nThank you for choosing Edvance Pathways. We have received your preliminary student assessment and attached a PDF copy of your answers for your records.\\n\\nReference: ' + $json.ref + '\\n\\nOur team will review your information and contact you about your options. If you need to access or correct your information, contact niroshi@edvancepathways.com.\\n\\nThis is a preliminary assessment only. Admission and visa outcomes are not guaranteed.\\n\\nKind regards,\\nEdvance Pathways\\nStudent Admissions & Coordination Team\\nPhone / WhatsApp NZ: +64 21 520 308 | Sri Lanka: +94 71 2600 661\\nwww.edvancepathways.com' }}",
+        "options": {
+          "attachments": "formpdf"
+        }
+      },
+      "id": "n7",
+      "name": "Email to student",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "n8",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1320,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, ref: $('Assemble').first().json.ref }) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "n9",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML": {
+      "main": [
+        [
+          {
+            "node": "HTML to PDF (Gotenberg)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML to PDF (Gotenberg)": {
+      "main": [
+        [
+          {
+            "node": "Assemble",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble": {
+      "main": [
+        [
+          {
+            "node": "Zip package",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email to student",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zip package": {
+      "main": [
+        [
+          {
+            "node": "Email to Edvance team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email to Edvance team": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email to student": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

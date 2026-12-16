@@ -189,12 +189,12 @@ fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--
 <template id="tpl-privacy">
 <p>Edvance Pathways collects the personal information and documents you choose to provide to assess your study enquiry, identify suitable courses and institutions, and contact you about your options. Providing information is voluntary; incomplete information may limit our assessment. The intended recipients are authorised Edvance Pathways admissions staff using info@edvancepathways.com and niroshi@edvancepathways.com, and service providers processing the information on our behalf. We will seek separate authorisation before forwarding your documents to institutions or other independent recipients. Personal information must be handled in accordance with New Zealand’s Privacy Act 2020, kept secure, and retained only as long as needed for its lawful purpose. You may request access to or correction of your information, or ask to withdraw permission for future use, by contacting niroshi@edvancepathways.com. Withdrawal does not undo processing already lawfully completed or legal retention requirements. Information is not used for unrelated marketing under this permission. If information is disclosed overseas, applicable safeguards under information privacy principle 12 must be addressed; any necessary specific informed permission will be sought before that disclosure.</p>
 </template>
-
+<script src="varibles.js"></script>
 <script>
 /* ================= SETTINGS: change these ================= */
 const TEST_MODE = true;   // TEST VERSION: all required checks are switched off
 const CONFIG = {
-  webhook: "",   // your n8n webhook URL
+  webhook: webhook_test,   // your n8n webhook URL
   maxBytes: 20 * 1024 * 1024,                                  // combined upload limit
   emails: ['info@edvancepathways.com', 'niroshi@edvancepathways.com'],
   privacyVersion: '6 November 2026'

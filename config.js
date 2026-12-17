@@ -6,7 +6,7 @@
 window.EDVANCE_CONFIG = {
 
   // Your n8n PRODUCTION webhook URL (the one that contains /webhook/, not /webhook-test/).
-  webhook: 'https://YOUR-N8N-DOMAIN/webhook/student-form',
+  webhook: 'https://n89.thedpgnet.com/webhook-test/student-form',
 
   // The public address of this form, for example 'https://dpgrock.github.io/edvance_pathways/'.
   // Used for the "Start a new questionnaire" link on the thank-you page.
@@ -24,7 +24,7 @@ window.EDVANCE_CONFIG = {
   maxUploadMB: 20,
 
   // Admissions email addresses (shown on the form and used by "Open email to Edvance").
-  emails: ['info@edvancepathways.com', 'niroshi@edvancepathways.com'],
+  emails: ['shan_nz@yahoo.co.nz'],
 
   // Phone / WhatsApp numbers shown on the thank-you page and the printed copy.
   phones: [

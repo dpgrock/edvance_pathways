@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TEST - Student Assessment | Edvance Pathways</title>
+<title>Student Assessment | Edvance Pathways</title>
 <meta name="description" content="Complete your Edvance Pathways preliminary student assessment questionnaire.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,7 +38,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);f
 .route button{all:unset;cursor:default;display:block;color:#9fbfba;font-size:15px;line-height:30px}
 .route button .n{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:2px solid #2d6a72;display:grid;place-items:center;font-weight:600;font-size:13px;color:#9fbfba;background:var(--fjord)}
 .route li.done button{cursor:pointer;color:#eaf3f1}
-.route button{cursor:pointer!important}
+body.test .route button{cursor:pointer!important}
 .testbanner{background:#fff3cd;border:1px solid #e3a72f;color:#5a4300;padding:8px 14px;border-radius:6px;margin-bottom:22px;font-weight:600}
 .route li.done button .n{background:var(--kowhai);border-color:var(--kowhai);color:#2a1d00}
 .route li.current button{color:#fff;font-weight:600}
@@ -146,12 +146,7 @@ fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--
     <div class="brand">Edvance Pathways</div>
     <p class="tagline">Your future. A clear plan.</p>
     <ol id="route-list"></ol>
-    <div class="help">
-      <p>Need assistance?</p>
-      <a href="mailto:info@edvancepathways.com">info@edvancepathways.com</a>
-      <a href="mailto:niroshi@edvancepathways.com">niroshi@edvancepathways.com</a>
-      <p style="margin-top:14px"><a href="https://www.edvancepathways.com">www.edvancepathways.com</a></p>
-    </div>
+    <div class="help" id="rail-help"></div>
   </aside>
 
   <div>
@@ -160,7 +155,7 @@ fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--
       <div class="bar" id="mb-bar"></div>
     </div>
     <main id="main">
-      <div class="testbanner">TEST VERSION: required fields are not enforced. Use the original file for live use.</div>
+      <div class="testbanner" id="testbanner" hidden>TEST MODE: required fields are not enforced. Set testMode to false in config.js before going live.</div>
       <div id="app">
         <div class="intro" id="intro">
           <h1>Your next chapter starts here.</h1>
@@ -178,8 +173,9 @@ fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--
         <p>Your questionnaire and documents have been sent to our admissions team, and a copy of your answers is on its way to your email.</p>
         <div class="ref" id="done-ref"></div>
         <p>Take your first step towards achieving your dreams. We look forward to helping you explore your study opportunities.</p>
-        <p>Phone / WhatsApp<br>New Zealand: +64 21 520 308<br>Sri Lanka: +94 71 2600 661<br><a href="https://www.edvancepathways.com">www.edvancepathways.com</a></p>
+        <p id="done-contact"></p>
         <p><button type="button" class="btn" id="done-print">Print / save answers as PDF</button></p>
+        <p><a class="link" id="done-new" href="#">Start a new questionnaire</a></p>
       </section>
     </main>
   </div>
@@ -189,20 +185,27 @@ fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--
 <template id="tpl-privacy">
 <p>Edvance Pathways collects the personal information and documents you choose to provide to assess your study enquiry, identify suitable courses and institutions, and contact you about your options. Providing information is voluntary; incomplete information may limit our assessment. The intended recipients are authorised Edvance Pathways admissions staff using info@edvancepathways.com and niroshi@edvancepathways.com, and service providers processing the information on our behalf. We will seek separate authorisation before forwarding your documents to institutions or other independent recipients. Personal information must be handled in accordance with New Zealand’s Privacy Act 2020, kept secure, and retained only as long as needed for its lawful purpose. You may request access to or correction of your information, or ask to withdraw permission for future use, by contacting niroshi@edvancepathways.com. Withdrawal does not undo processing already lawfully completed or legal retention requirements. Information is not used for unrelated marketing under this permission. If information is disclosed overseas, applicable safeguards under information privacy principle 12 must be addressed; any necessary specific informed permission will be sought before that disclosure.</p>
 </template>
-<script src="varibles.js"></script>
+
+<script src="config.js"></script>
 <script>
-/* ================= SETTINGS: change these ================= */
-const TEST_MODE = true;   // TEST VERSION: all required checks are switched off
+/* Settings come from config.js (edit that file, not this one). */
+if (!window.EDVANCE_CONFIG) console.warn('config.js was not found. Place it in the same folder as index.html.');
+const USER = window.EDVANCE_CONFIG || {};
+const TEST_MODE = !!USER.testMode;
 const CONFIG = {
-  webhook: webhook_test,   // your n8n webhook URL
-  maxBytes: 20 * 1024 * 1024,                                  // combined upload limit
-  emails: ['info@edvancepathways.com', 'niroshi@edvancepathways.com'],
-  privacyVersion: '6 November 2026'
+  webhook: USER.webhook || '',
+  formUrl: USER.formUrl || '',
+  maxBytes: (USER.maxUploadMB || 20) * 1048576,
+  emails: USER.emails || ['info@edvancepathways.com', 'niroshi@edvancepathways.com'],
+  phones: USER.phones || [{label:'New Zealand',number:'+64 21 520 308'},{label:'Sri Lanka',number:'+94 71 2600 661'}],
+  website: USER.website || 'https://www.edvancepathways.com',
+  privacyVersion: USER.privacyVersion || '6 November 2026'
 };
+const MAXMB = Math.round(CONFIG.maxBytes / 1048576);
 
 /* ================= FORM DEFINITION ================= */
 const TRAVEL = ['Individually','With spouse / partner','With spouse / partner and children','With other family members'];
-const FILE_HINT = 'PDF, JPG, PNG, DOC or DOCX. Maximum combined package size: 20 MB. Files stay on your device until you choose Submit.';
+const FILE_HINT = 'PDF, JPG, PNG, DOC or DOCX. Maximum combined package size: ' + MAXMB + ' MB. Files stay on your device until you choose Submit.';
 const F = (n,l,o={}) => Object.assign({n,l,t:'text'},o);
 const D = (n,l,o={}) => Object.assign({n,l,t:'file',doc:'opt'},o);
 
@@ -415,7 +418,7 @@ function totalBytes(){
 function updateSize(){
   const t = totalBytes();
   $$('[data-size]').forEach(el => {
-    el.textContent = t ? `Documents selected: ${mb(t)} of 20 MB` : '';
+    el.textContent = t ? `Documents selected: ${mb(t)} of ${MAXMB} MB` : '';
     el.classList.toggle('over', t > CONFIG.maxBytes);
   });
 }
@@ -493,7 +496,7 @@ function validateStep(i, report){
   }
   if (box) box.hidden = true;
   if (i >= 3 && totalBytes() > CONFIG.maxBytes) {
-    if (report) { box.hidden = false; box.textContent = 'Your documents exceed 20 MB. Please reduce the size or contact our team to arrange another submission method.'; }
+    if (report) { box.hidden = false; box.textContent = `Your documents exceed ${MAXMB} MB. Please reduce the size or contact our team to arrange another submission method.`; }
     return false;
   }
   return true;
@@ -534,7 +537,7 @@ function prepareReview(){
   $('#review').innerHTML = collect().map(sec =>
     `<h3>${esc(sec.title)}</h3><dl>${sec.rows.map(r =>
       `<div class="row"><dt>${esc(r.label)}</dt><dd class="${/^Not (provided|attached)$/.test(r.value)?'empty':''}">${esc(r.value)}</dd></div>`).join('')}</dl>`).join('');
-  const configured = !CONFIG.webhook.includes('YOUR-N8N-DOMAIN');
+  const configured = !!CONFIG.webhook && !CONFIG.webhook.includes('YOUR-N8N-DOMAIN');
   $('#btn-submit').hidden = !configured;
   $('#offline-note').hidden = configured;
   const subject = encodeURIComponent('Student Assessment - ' + applicantName());
@@ -551,7 +554,7 @@ function printSheet(){
   $('#print-sheet').innerHTML = `<h1>EDVANCE PATHWAYS</h1><div>Preliminary student assessment. Prepared ${esc(when)}</div>` +
     collect().map(sec => `<h2>${esc(sec.title)}</h2><table>${sec.rows.map(r=>`<tr><th>${esc(r.label)}</th><td>${esc(r.value).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`).join('') +
     `<h2>Permission</h2><table><tr><th>Privacy notice version</th><td>${CONFIG.privacyVersion}</td></tr><tr><th>Applicant declaration</th><td>${consent}</td></tr><tr><th>Family permission</th><td>${famTxt}</td></tr></table>
-    <div class="foot">This is a preliminary assessment enquiry, not an admission or visa application.<br>Return to: ${CONFIG.emails.join(' | ')}<br>Phone / WhatsApp: +64 21 520 308 | +94 71 2600 661 | www.edvancepathways.com</div>`;
+    <div class="foot">This is a preliminary assessment enquiry, not an admission or visa application.<br>Return to: ${CONFIG.emails.join(' | ')}<br>Phone / WhatsApp: ${CONFIG.phones.map(p => esc(p.number)).join(' | ')} | ${esc(siteText)}</div>`;
   window.print();
 }
 $('#btn-print').addEventListener('click', printSheet);
@@ -612,6 +615,16 @@ $('#btn-submit').addEventListener('click', async () => {
 });
 
 /* ================= START ================= */
+const siteText = CONFIG.website.replace(/^https?:\/\//, '').replace(/\/$/, '');
+function applyConfig(){
+  $('#rail-help').innerHTML = '<p>Need assistance?</p>' + CONFIG.emails.map(e => `<a href="mailto:${esc(e)}">${esc(e)}</a>`).join('') +
+    `<p style="margin-top:14px"><a href="${esc(CONFIG.website)}">${esc(siteText)}</a></p>`;
+  $('#done-contact').innerHTML = 'Phone / WhatsApp<br>' + CONFIG.phones.map(p => `${esc(p.label)}: ${esc(p.number)}`).join('<br>') +
+    `<br><a href="${esc(CONFIG.website)}">${esc(siteText)}</a>`;
+  $('#done-new').href = CONFIG.formUrl || location.href.split('#')[0];
+  if (TEST_MODE) { document.body.classList.add('test'); $('#testbanner').hidden = false; document.title = 'TEST - ' + document.title; }
+}
+applyConfig();
 go(0, false);
 </script>
 </body>

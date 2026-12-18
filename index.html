@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Student Assessment | Edvance Pathways</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232B3278'/%3E%3Cpath d='M12 8.5A9 9 0 0 0 12 23.5L21 16Z' fill='%23C49F58'/%3E%3C/svg%3E">
 <meta name="description" content="Complete your Edvance Pathways preliminary student assessment questionnaire.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#12262b; --ink-2:#4a5d62; --paper:#f6f8f7; --panel:#ffffff; --line:#cdd8d5;
-  --fjord:#0e3b43; --fjord-2:#16505a; --pounamu:#1f7a67; --pounamu-d:#165d4e; --mist:#e6efec;
-  --kowhai:#e3a72f; --danger:#b3261e; --danger-bg:#fcefee;
-  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --ink:#40403F; --ink-2:#5a5b5e; --paper:#F4F6F8; --panel:#ffffff; --line:#DFE2E8;
+  --fjord:#2B3278; --fjord-2:#3A4490; --pounamu:#6C82C0; --pounamu-d:#2B3278; --navy-dark:#1E2459; --mist:#E6E9F0;
+  --kowhai:#C49F58; --danger:#b3261e; --danger-bg:#fcefee;
+  --display:'Figtree','Segoe UI',system-ui,sans-serif;
   --body:'Figtree','Segoe UI',system-ui,-apple-system,sans-serif;
   color-scheme: light;
 }
@@ -26,25 +27,26 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);f
 .shell{display:grid;grid-template-columns:310px minmax(0,1fr);gap:clamp(24px,4vw,56px);width:min(1280px,calc(100% - 48px));margin:0 auto;min-height:100vh;align-items:start}
 
 /* ---- route rail ---- */
-.route{background:var(--fjord);color:#eaf3f1;padding:34px 28px;position:sticky;top:24px;margin:24px 0;height:calc(100vh - 48px);border-radius:18px;overflow:auto;display:flex;flex-direction:column}
+.route{background:var(--fjord);color:#EEF0F8;padding:34px 28px;position:sticky;top:24px;margin:24px 0;height:calc(100vh - 48px);border-radius:18px;overflow:auto;display:flex;flex-direction:column}
 .brand{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.1;letter-spacing:.2px}
-.tagline{margin:6px 0 34px;color:#a9c9c4;font-size:15px}
+.logo{display:block;width:100%;max-width:236px;height:auto}
+.tagline{margin:12px 0 34px;color:var(--kowhai);font-size:15px;font-weight:500}
 .route ol{list-style:none;margin:0;padding:0;position:relative}
 .route li{position:relative;padding:0 0 22px 46px}
 .route li:last-child{padding-bottom:0}
-.route li::before{content:"";position:absolute;left:14px;top:30px;bottom:-2px;width:2px;background:#2d6a72}
+.route li::before{content:"";position:absolute;left:14px;top:30px;bottom:-2px;width:2px;background:#4B5499}
 .route li:last-child::before{display:none}
 .route li.done::before{background:var(--kowhai)}
-.route button{all:unset;cursor:default;display:block;color:#9fbfba;font-size:15px;line-height:30px}
-.route button .n{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:2px solid #2d6a72;display:grid;place-items:center;font-weight:600;font-size:13px;color:#9fbfba;background:var(--fjord)}
-.route li.done button{cursor:pointer;color:#eaf3f1}
+.route button{all:unset;cursor:default;display:block;color:#AEB6D8;font-size:15px;line-height:30px}
+.route button .n{position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:2px solid #4B5499;display:grid;place-items:center;font-weight:600;font-size:13px;color:#AEB6D8;background:var(--fjord)}
+.route li.done button{cursor:pointer;color:#EEF0F8}
 body.test .route button{cursor:pointer!important}
 .testbanner{background:#fff3cd;border:1px solid #e3a72f;color:#5a4300;padding:8px 14px;border-radius:6px;margin-bottom:22px;font-weight:600}
 .route li.done button .n{background:var(--kowhai);border-color:var(--kowhai);color:#2a1d00}
 .route li.current button{color:#fff;font-weight:600}
-.route li.current button .n{border-color:var(--kowhai);color:#fff;box-shadow:0 0 0 4px rgba(227,167,47,.25)}
+.route li.current button .n{border-color:var(--kowhai);color:#fff;box-shadow:0 0 0 4px rgba(196,159,88,.3)}
 .route button:focus-visible{outline:3px solid var(--kowhai);outline-offset:3px;border-radius:4px}
-.help{margin-top:auto;padding-top:30px;font-size:14px;color:#a9c9c4}
+.help{margin-top:auto;padding-top:30px;font-size:14px;color:#C3CAE3}
 .help a{color:#fff;display:block;word-break:break-all}
 .help p{margin:0 0 6px}
 
@@ -67,11 +69,11 @@ details.privacy .body{padding:0 16px 16px;font-size:14.5px;color:var(--ink-2);ma
 .opt{font-weight:400;color:var(--ink-2);font-size:14px}
 .hint{display:block;font-size:13.5px;color:var(--ink-2);margin-top:5px}
 input[type=text],input[type=email],input[type=tel],input[type=date],input[type=month],select,textarea{
-  width:100%;min-height:46px;padding:10px 12px;border:1px solid #9db0ac;border-radius:6px;background:#fff;color:var(--ink);font:inherit}
+  width:100%;min-height:46px;padding:10px 12px;border:1px solid #8c8e92;border-radius:6px;background:#fff;color:var(--ink);font:inherit}
 textarea{min-height:104px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible,input[type=file]:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--pounamu);outline-offset:2px}
 .was-validated :invalid:not(fieldset){border-color:var(--danger);background:var(--danger-bg)}
-.file{border:1px dashed #8fa5a0;border-radius:8px;padding:14px 16px;background:var(--panel)}
+.file{border:1px dashed #A7A9AC;border-radius:8px;padding:14px 16px;background:var(--panel)}
 .file input[type=file]{font:inherit;max-width:100%}
 .file input::file-selector-button{font:inherit;font-weight:600;border:1px solid var(--pounamu);background:#fff;color:var(--pounamu-d);padding:8px 14px;border-radius:6px;margin-right:12px;cursor:pointer}
 .file input::file-selector-button:hover{background:var(--mist)}
@@ -82,14 +84,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .filelist .nm{word-break:break-all}
 .link{all:unset;cursor:pointer;color:var(--pounamu-d);font-weight:600;text-decoration:underline;font-size:14px}
 .link:focus-visible{outline:3px solid var(--pounamu);outline-offset:2px}
-.note{border-left:4px solid var(--kowhai);background:#fff8e8;padding:12px 16px;border-radius:0 6px 6px 0;margin:0 0 4px}
+.note{border-left:4px solid var(--kowhai);background:#F8F2E4;padding:12px 16px;border-radius:0 6px 6px 0;margin:0 0 4px}
 fieldset.member{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:16px 18px 20px;margin:0 0 18px;position:relative}
 fieldset.member legend{font-family:var(--display);font-weight:600;font-size:18px;padding:0 8px;color:var(--fjord)}
 fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--paper);padding:0 8px}
 .btn{font:inherit;font-weight:600;border-radius:8px;padding:12px 22px;min-height:46px;cursor:pointer;border:2px solid var(--pounamu-d);background:#fff;color:var(--pounamu-d)}
 .btn:hover{background:var(--mist)}
 .btn.primary{background:var(--pounamu-d);color:#fff}
-.btn.primary:hover{background:var(--fjord)}
+.btn.primary:hover{background:var(--navy-dark);border-color:var(--navy-dark)}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
 .nav{display:flex;gap:12px;align-items:center;margin-top:36px;padding-top:22px;border-top:1px solid var(--line);flex-wrap:wrap}
 .nav .spacer{flex:1}
@@ -105,7 +107,7 @@ fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--
 .review .row:first-child{border-top:0}
 .review dt{color:var(--ink-2);font-size:14.5px}
 .review dd{margin:0;white-space:pre-wrap;word-break:break-word}
-.review .empty{color:#7a8a87;font-style:italic}
+.review .empty{color:#7b7c80;font-style:italic}
 .consent{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .consent input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--pounamu-d)}
 .consent[hidden]{display:none}
@@ -118,23 +120,27 @@ fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--
   .shell{display:block;width:100%}
   .route{display:none}
   .mobilebar{display:block;position:sticky;top:0;z-index:5;background:var(--fjord);color:#fff;padding:12px 20px 0}
+  .mlogo{display:block;height:34px;width:auto;margin-bottom:8px}
   .mobilebar .t{font-family:var(--display);font-weight:600;font-size:16px;padding-bottom:10px}
-  .mobilebar .t small{font-family:var(--body);font-weight:400;color:#a9c9c4;display:block;font-size:13px}
+  .mobilebar .t small{font-family:var(--body);font-weight:400;color:#C3CAE3;display:block;font-size:13px}
   .mobilebar .bar{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;height:4px;margin:0 -20px}
-  .mobilebar .bar i{background:#2d6a72}.mobilebar .bar i.on{background:var(--kowhai)}
+  .mobilebar .bar i{background:#4B5499}.mobilebar .bar i.on{background:var(--kowhai)}
   main{padding:28px 20px 80px}
   .grid{grid-template-columns:1fr}
   .review .row{grid-template-columns:1fr;gap:2px}
 }
 @media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff;font-size:11pt}
+  .pbrand{background:#2B3278;padding:10pt 14pt;margin-bottom:8pt}
+  .pbrand img{display:block;height:34pt;width:auto}
   .shell,.skip,#done{display:none!important}
   #print-sheet{display:block}
-  #print-sheet h1{font-family:var(--display);font-size:20pt;margin:0;color:#0e3b43}
-  #print-sheet h2{font-size:12pt;margin:14pt 0 4pt;border-bottom:2px solid #0e3b43;color:#0e3b43}
+  #print-sheet h1{font-family:var(--display);font-size:20pt;margin:0;color:#2B3278}
+  #print-sheet h2{font-size:12pt;margin:14pt 0 4pt;border-bottom:2px solid #C49F58;color:#2B3278}
   #print-sheet table{width:100%;border-collapse:collapse}
-  #print-sheet th,#print-sheet td{border:1px solid #cdd8d5;padding:4pt 6pt;text-align:left;vertical-align:top;font-size:10pt}
-  #print-sheet th{width:38%;background:#f1f5f4}
+  #print-sheet th,#print-sheet td{border:1px solid #DFE2E8;padding:4pt 6pt;text-align:left;vertical-align:top;font-size:10pt}
+  #print-sheet th{width:38%;background:#F4F6F8}
   #print-sheet .foot{margin-top:12pt;font-size:9pt;color:#555}
 }
 </style>
@@ -143,7 +149,7 @@ fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--
 <a class="skip" href="#main">Skip to the form</a>
 <div class="shell">
   <aside class="route" aria-label="Form progress">
-    <div class="brand">Edvance Pathways</div>
+    <img class="logo" src="logo.svg" alt="Edvance Pathways" width="383" height="102">
     <p class="tagline">Your future. A clear plan.</p>
     <ol id="route-list"></ol>
     <div class="help" id="rail-help"></div>
@@ -151,6 +157,7 @@ fieldset.member .remove{position:absolute;right:16px;top:-14px;background:var(--
 
   <div>
     <div class="mobilebar" aria-hidden="true">
+      <img class="mlogo" src="logo.svg" alt="" height="34">
       <div class="t"><span id="mb-title"></span><small id="mb-count"></small></div>
       <div class="bar" id="mb-bar"></div>
     </div>
@@ -551,7 +558,7 @@ function printSheet(){
   const fam = familyApplicable();
   const consent = $('#privacy_consent').checked ? 'Confirmed by applicant' : 'Not yet confirmed';
   const famTxt = !fam ? 'Not applicable' : ($('#family_permission').checked ? 'Confirmed' : 'Not confirmed');
-  $('#print-sheet').innerHTML = `<h1>EDVANCE PATHWAYS</h1><div>Preliminary student assessment. Prepared ${esc(when)}</div>` +
+  $('#print-sheet').innerHTML = `<div class="pbrand"><img src="logo.svg" alt="Edvance Pathways"></div><div>Preliminary student assessment. Prepared ${esc(when)}</div>` +
     collect().map(sec => `<h2>${esc(sec.title)}</h2><table>${sec.rows.map(r=>`<tr><th>${esc(r.label)}</th><td>${esc(r.value).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`).join('') +
     `<h2>Permission</h2><table><tr><th>Privacy notice version</th><td>${CONFIG.privacyVersion}</td></tr><tr><th>Applicant declaration</th><td>${consent}</td></tr><tr><th>Family permission</th><td>${famTxt}</td></tr></table>
     <div class="foot">This is a preliminary assessment enquiry, not an admission or visa application.<br>Return to: ${CONFIG.emails.join(' | ')}<br>Phone / WhatsApp: ${CONFIG.phones.map(p => esc(p.number)).join(' | ')} | ${esc(siteText)}</div>`;
